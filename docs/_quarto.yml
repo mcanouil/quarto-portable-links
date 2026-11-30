@@ -23,10 +23,10 @@ website:
   repo-url: https://github.com/mcanouil/quarto-portable-links
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "The quarto-portable-links social card: the extension name and the \"filter\" badge over the line \"Rewrite cross-page links so they keep resolving in non-HTML standalone formats\", beside a dark code window."
+    image-alt: "Social card for quarto-portable-links: the name over the line 'Rewrite relative page links to absolute site-url links in non-HTML formats.', with the type filter under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "The quarto-portable-links social card: the extension name and the \"filter\" badge over the line \"Rewrite cross-page links so they keep resolving in non-HTML standalone formats\", beside a dark code window."
+    image-alt: "Social card for quarto-portable-links: the name over the line 'Rewrite relative page links to absolute site-url links in non-HTML formats.', with the type filter under a thin line."
   # The Quarto project root is docs/, so the repository links need the
   # subdirectory the pages actually live in; without it every "Edit this page"
   # and "Report an issue" link points at the repository root and 404s.
