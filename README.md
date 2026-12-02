@@ -15,6 +15,20 @@ quarto add mcanouil/quarto-portable-links@0.3.3
 This will install the extension under the `_extensions` subdirectory.
 If you are using version control, you will want to check in this directory.
 
+## Usage
+
+The filter is on by default.
+Set `enabled` to `false` to turn it off.
+For example, to leave the links of one page as written, add this to its front matter:
+
+```yaml
+extensions:
+  portable-links:
+    enabled: false
+```
+
+Set the same key in `_quarto.yml` to turn the filter off for the whole project.
+
 ## Documentation
 
 The full documentation lives at <https://m.canouil.dev/quarto-portable-links/>: the rewriting rules, which formats are affected, and a Typst rendering of the site itself whose links point back at it.

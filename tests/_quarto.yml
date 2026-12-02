@@ -1,0 +1,9 @@
+project:
+  type: default
+  render:
+    - enabled.qmd
+    - disabled.qmd
+    - disabled-string.qmd
+
+website:
+  site-url: "https://example.com/site"

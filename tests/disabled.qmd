@@ -1,0 +1,11 @@
+---
+title: disabled
+format: gfm
+filters:
+  - portable-links
+extensions:
+  portable-links:
+    enabled: false
+---
+
+See the [methods page](methods.qmd).

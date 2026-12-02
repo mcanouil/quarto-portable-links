@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Add the guard for the `enabled` switch, so a page with `enabled: false` is left untouched.
+
 ## 0.3.3 (2026-11-28)
 
 - build: Update the vendored Lua modules to 2.14.0 and the schema module to 2.4.0.

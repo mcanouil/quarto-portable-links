@@ -1,0 +1,7 @@
+_extensions/
+*.md
+.quarto/
+
+/.quarto/
+**/*.quarto_ipynb
+*_files/
