@@ -1,0 +1,8 @@
+---
+title: enabled
+format: gfm
+filters:
+  - portable-links
+---
+
+See the [methods page](methods.qmd).
