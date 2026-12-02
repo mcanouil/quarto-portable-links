@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-02)
+
 - feat: Add the guard for the `enabled` switch, so a page with `enabled: false` is left untouched.
 
 ## 0.3.3 (2026-11-28)
