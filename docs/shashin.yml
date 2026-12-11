@@ -1,0 +1,36 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-portable-links"
+inputs:
+  - _samples
+  - ../_extensions/portable-links
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+shots:
+  - name: portable-links-pdf-1
+    source: _output/portable-links-typst.pdf
+    kind: pdf
+    target: "1"
+  - name: portable-links-pdf-2
+    source: _output/portable-links-typst.pdf
+    kind: pdf
+    target: "2"
+  - name: portable-links-pdf-3
+    source: _output/portable-links-typst.pdf
+    kind: pdf
+    target: "3"
+  - name: portable-links-docx-1
+    source: _output/portable-links.docx
+    kind: docx
+    target: "1"
+  - name: portable-links-docx-2
+    source: _output/portable-links.docx
+    kind: docx
+    target: "2"
+  - name: portable-links-docx-3
+    source: _output/portable-links.docx
+    kind: docx
+    target: "3"
