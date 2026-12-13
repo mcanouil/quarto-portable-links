@@ -1,0 +1,49 @@
+---
+title: "Portable links"
+subtitle: "Relative page links, made absolute for this file"
+format:
+  typst:
+    output-file: portable-links-typst.pdf
+    papersize: a4
+    linkcolor: "#b22222"
+    margin:
+      x: 2.5cm
+      y: 2.5cm
+  docx:
+    output-file: portable-links.docx
+filters:
+  - portable-links
+  - show-urls.lua
+---
+
+This file travels on its own, away from the website it was written for.
+Each link below is written as a relative page link, and is followed by the address it points at.
+
+See [the reference](reference.qmd), [the examples](examples.qmd#rewriting-rules) and [the home page](index.qmd).
+
+The `.qmd` suffix becomes `.html`, and the fragment survives.
+
+{{< pagebreak >}}
+
+## Every form of a relative link
+
+- [A plain page](methods.qmd)
+- [With a leading dot-slash](./methods.qmd)
+- [With a leading slash](/methods.qmd)
+- [A page in a folder](guides/setup.qmd)
+- [A page with a fragment](appendix.html#notes)
+- [A page with a query](search.html?q=term)
+
+The filter joins each one to the `site-url` of the project.
+
+{{< pagebreak >}}
+
+## Links left alone
+
+- [A link to another site](https://quarto.org)
+- [An email address](mailto:someone@example.com)
+- [A data file](data.csv)
+- [A backup file](notes.qmd.backup)
+- [A section of this page](#links-left-alone)
+
+Only a relative link to a `.qmd` or `.html` page is rewritten.
