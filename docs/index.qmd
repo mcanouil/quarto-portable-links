@@ -69,7 +69,7 @@ Render the same document to PDF, Word, Typst, or a slide deck, and the file trav
 `portable-links` rewrites those links for the formats that leave the site behind.
 A relative cross-page link becomes an absolute one built from the project's `site-url`, so it points at the published page instead of a file that is not there.
 
-## See it in each format
+## PDF and Word output
 
 The same short document, rendered to a PDF through Typst and to Word with the filter on.
 Each link is followed by the address it points at, so the pictures show what the filter wrote.
@@ -79,25 +79,25 @@ The two formats read the same, and only the page looks different.
 
 ## PDF
 
-::: {layout-ncol=3}
+::: {layout-ncol=1}
 
-![Rewritten links](assets/gallery/portable-links-pdf-1.png){group="pdf" fig-alt="Page 1 of the PDF: a title, then three page links, each followed by its address on the published site, with the .qmd suffix now .html." width="910" height="1287" loading="lazy"}
+![Rewritten links](assets/gallery/portable-links-pdf-1.png){group="pdf" fig-alt="Top of page 1 of the PDF: a title, then three page links, each followed by its address on the published site, with the .qmd suffix now .html." width="910" height="385" loading="lazy"}
 
-![Every form](assets/gallery/portable-links-pdf-2.png){group="pdf" fig-alt="Page 2 of the PDF: six links, a plain page, dot-slash, leading slash, a folder, a fragment and a query, each followed by an absolute address." width="910" height="1287" loading="lazy"}
+![Every form](assets/gallery/portable-links-pdf-2.png){group="pdf" fig-alt="Top of page 2 of the PDF: six links, a plain page, dot-slash, leading slash, a folder, a fragment and a query, each followed by an absolute address." width="910" height="271" loading="lazy"}
 
-![Links left alone](assets/gallery/portable-links-pdf-3.png){group="pdf" fig-alt="Page 3 of the PDF: five links to another site, an email address, a data file, a backup file and an in-page anchor, each followed by its unchanged target." width="910" height="1287" loading="lazy"}
+![Links left alone](assets/gallery/portable-links-pdf-3.png){group="pdf" fig-alt="Top of page 3 of the PDF: five links to another site, an email address, a data file, a backup file and an in-page anchor, each followed by its unchanged target." width="910" height="227" loading="lazy"}
 
 :::
 
 ## Word
 
-::: {layout-ncol=3}
+::: {layout-ncol=1}
 
-![Rewritten links](assets/gallery/portable-links-docx-1.png){group="docx" fig-alt="Page 1 of the Word document: a title, then three page links, each followed by its address on the published site, with the .qmd suffix now .html." width="935" height="1210" loading="lazy"}
+![Rewritten links](assets/gallery/portable-links-docx-1.png){group="docx" fig-alt="Top of page 1 of the Word document: a title, then three page links, each followed by its address on the published site, with the .qmd suffix now .html." width="935" height="377" loading="lazy"}
 
-![Every form](assets/gallery/portable-links-docx-2.png){group="docx" fig-alt="Page 2 of the Word document: six links, a plain page, dot-slash, leading slash, a folder, a fragment and a query, each followed by an absolute address." width="935" height="1210" loading="lazy"}
+![Every form](assets/gallery/portable-links-docx-2.png){group="docx" fig-alt="Top of page 2 of the Word document: six links, a plain page, dot-slash, leading slash, a folder, a fragment and a query, each followed by an absolute address." width="935" height="378" loading="lazy"}
 
-![Links left alone](assets/gallery/portable-links-docx-3.png){group="docx" fig-alt="Page 3 of the Word document: five links to another site, an email address, a data file, a backup file and an in-page anchor, each followed by its unchanged target." width="935" height="1210" loading="lazy"}
+![Links left alone](assets/gallery/portable-links-docx-3.png){group="docx" fig-alt="Top of page 3 of the Word document: five links to another site, an email address, a data file, a backup file and an in-page anchor, each followed by its unchanged target." width="935" height="247" loading="lazy"}
 
 :::
 
