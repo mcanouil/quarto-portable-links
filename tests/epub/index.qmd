@@ -1,0 +1,17 @@
+# Preface
+
+- [later](part/chapter.qmd)
+- [from the root](/part/chapter.qmd)
+- [as html](part/chapter.html)
+- [anchor](part/chapter.qmd#inside)
+- [span](part/chapter.qmd#spot)
+- [listing](part/chapter.qmd#lst-code)
+- [table](part/chapter.qmd#tbl-numbers)
+- [figure](part/chapter.qmd#fig-dot)
+- [no such anchor](part/chapter.qmd#nowhere)
+- [custom id](custom.qmd)
+- [no title](untitled.qmd)
+- [twin](second-twin.qmd)
+- [outside](part/other.qmd)
+- [outside anchor](part/other.qmd#inside)
+- [external](https://quarto.org/docs/x.html)

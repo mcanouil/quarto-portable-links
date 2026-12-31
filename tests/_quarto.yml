@@ -6,6 +6,7 @@ project:
     - disabled-string.qmd
     - guide/page.qmd
     - guide/other.qmd
+    - guide/epub.qmd
     - my étude/page.qmd
 
 website:

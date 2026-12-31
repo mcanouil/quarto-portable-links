@@ -10,9 +10,10 @@
 --- links to absolute URLs built from the project's site-url, so readers can
 --- follow them to the live HTML site. HTML slide formats (revealjs, slidy,
 --- s5, dzslides, slideous) are self-contained decks where cross-page links
---- do not resolve either, so they are rewritten too. Plain HTML, format
---- extensions built on the html base format, and epub are left untouched
---- because their relative cross-page links already resolve.
+--- do not resolve either, so they are rewritten too. Plain HTML and format
+--- extensions built on the html base format are left untouched because their
+--- relative cross-page links already resolve. In an EPUB book, a link to a
+--- chapter of the book stays inside the EPUB.
 
 --- Extension name constant
 local EXTENSION_NAME = 'portable-links'
@@ -51,6 +52,12 @@ local chapter_folder = nil
 
 --- @type string|nil The folder of the document, from the project root
 local document_folder = nil
+
+--- @type table<string, string> For an EPUB book, the first heading id of each chapter page
+local chapters = {}
+
+--- @type table<string, integer> For an EPUB book, how many elements hold each id
+local id_count = {}
 
 --- @type boolean Whether a target that leaves the project was already reported
 local warned_outside = false
@@ -171,16 +178,29 @@ local function resolve_path(path, folder)
   return table.concat(segments, '/')
 end
 
+--- Get the target that stays inside an EPUB book.
+--- @param page string The path of the linked page, from the project root
+--- @param suffix string The `?query` and `#fragment` of the link
+--- @return string|nil target `#id`, or nil when no id is certain to lead there
+local function chapter_target(page, suffix)
+  local decoded = page:gsub('%%(%x%x)', function(hex) return string.char(tonumber(hex, 16)) end)
+  local first = chapters[decoded]
+  local id = first and (suffix:match('#(.+)$') or first)
+  return id and id_count[id] == 1 and '#' .. id or nil
+end
+
 --- Rewrite a relative page link target to an absolute URL.
 --- Resolves the path from the folder of the page, normalises a .qmd
 --- extension to .html, and prepends the site-url.
 --- @param target string The original relative link target
 --- @param base_url string The site-url to prepend
---- @return string|nil url The absolute URL, or nil when the target leaves the project
+--- @return string|nil url The new target, or nil when the target leaves the project
 local function rewrite_target(target, base_url)
   local path, suffix = target:match('^([^#?]*)(.*)$')
   local resolved = resolve_path(path:gsub('%.qmd$', '.html'), page_folder())
   if not resolved then return nil end
+  local internal = chapter_target(resolved, suffix)
+  if internal then return internal end
   local separator = base_url:match('/$') and '' or '/'
   return base_url .. separator .. resolved .. suffix
 end
@@ -227,6 +247,41 @@ local has_chapter_folders = quarto.utils ~= nil
   and quarto.utils.combineFilters ~= nil
   and quarto.doc.file_metadata ~= nil
 
+--- Record the chapters of an EPUB book and count the ids of the document.
+--- Pandoc finds the chapter file only for the id of a heading, a div or a span.
+--- Quarto merges the chapters and gives each heading its id before this runs.
+--- @param doc pandoc.Pandoc
+--- @return nil
+local function index_chapters(doc)
+  if not (site_url and has_chapter_folders and quarto.doc.is_format('epub')) then return nil end
+  local page = nil
+  local function count(el)
+    local id = el.identifier
+    if id ~= '' then id_count[id] = (id_count[id] or 0) + 1 end
+  end
+  doc:walk(quarto.utils.combineFilters({
+    quarto.utils.file_metadata_filter(),
+    {
+      RawBlock = function()
+        local file = quarto.doc.file_metadata().file
+        if file and file.bookItemType then
+          page = file.bookItemFile and file.bookItemFile:gsub('%.%w+$', '.html')
+          if page then chapters[page] = chapters[page] or '' end
+        end
+      end,
+      Header = function(el)
+        count(el)
+        if page and el.level == 1 and #el.content > 0 and chapters[page] == '' then
+          chapters[page] = el.identifier
+        end
+      end,
+      Div = count,
+      Span = count
+    }
+  }))
+  return nil
+end
+
 --- Build the pass that rewrites links.
 --- In a book it also reads the chapter markers, in the same walk as the links.
 --- @return table filter
@@ -257,8 +312,9 @@ return check.guard(checker, {
       chapter_folder = nil
       document_folder = nil
       warned_outside = false
+      chapters, id_count = {}, {}
 
-      if quarto.doc.is_format('html') and not is_html_slides() then return nil end
+      if quarto.doc.is_format('html') and not (is_html_slides() or quarto.doc.is_format('epub')) then return nil end
 
       -- engine reads site-url on Quarto 1 (QUARTO_EXECUTE_INFO) and Quarto 2
       -- (document metadata) alike.
@@ -291,5 +347,6 @@ return check.guard(checker, {
       return nil
     end
   },
+  { Pandoc = index_chapters },
   link_filter()
 })

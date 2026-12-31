@@ -1,0 +1,11 @@
+---
+title: EPUB page in a folder
+format: epub
+filters:
+  - portable-links
+---
+
+- [subfolder](deep/d.qmd)
+- [with an anchor](other.qmd#sec)
+- [with a query](other.qmd?q=term)
+- [elsewhere](https://quarto.org/docs/x.html)
