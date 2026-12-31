@@ -109,7 +109,7 @@ A link with a `#fragment` points at the heading, div or span that has this ident
 
 A link to a chapter goes to the website when the EPUB has no certain place for it:
 
-- the chapter has no title;
+- the chapter has no title and the link has no `#fragment`;
 - the chapter does not hold the identifier, or more than one element has it;
 - the identifier belongs to a figure, a table or a code listing.
 

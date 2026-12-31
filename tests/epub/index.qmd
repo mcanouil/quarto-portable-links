@@ -12,6 +12,7 @@
 - [anchor of another chapter](part/chapter.qmd#my-own-id)
 - [custom id](custom.qmd)
 - [no title](untitled.qmd)
+- [span without title](untitled.qmd#bare-spot)
 - [twin](second-twin.qmd)
 - [outside](part/other.qmd)
 - [outside anchor](part/other.qmd#inside)
