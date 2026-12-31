@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- fix: Resolve a link from the folder of its page or book chapter, so a link from a subfolder points at the right address. A link that goes above the project root is now left as written, with a warning.
-- fix: Correct the warning for a missing `site-url`, which now names `website: site-url:` in the front matter as the way for a single file.
+- fix: Resolve a link from the folder of its page or book chapter, so a link from a subfolder points at the right address. A link that goes above the project root is now left as written, with a warning. (#42)
+- fix: Correct the warning for a missing `site-url`, which now names `website: site-url:` in the front matter as the way for a single file. (#42)
 
 ## 0.4.0 (2026-12-02)
 
