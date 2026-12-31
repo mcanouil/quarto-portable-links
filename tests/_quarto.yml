@@ -6,7 +6,7 @@ project:
     - disabled-string.qmd
     - guide/page.qmd
     - guide/other.qmd
-    - my notes/page.qmd
+    - my étude/page.qmd
 
 website:
   site-url: "https://example.com/site"

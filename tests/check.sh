@@ -36,11 +36,11 @@ for link in \
 	grep -qF -- "$link" guide/page.md || fail "guide/page.md lacks $link"
 done
 grep -qF "($site/guide/page.html?view=a/../b)" guide/other.md || fail "a query was resolved as a path"
-grep -qF "($site/my%20notes/other.html)" "my notes/page.md" || fail "folder with a space not encoded"
+for link in "($site/my%20%C3%A9tude/other.html)" "($site/my%20%C3%A9tude/other%20page.html)"; do
+	grep -qF -- "$link" "my étude/page.md" || fail "my étude/page.md lacks $link"
+done
 [ "$(grep -c 'leaves the project' "$log")" -eq 1 ] || fail "expected one warning for the links that leave the project"
 
-# A book merges its chapters into one document, so each link must still
-# resolve from the folder of its own chapter.
 (cd book && quarto render --to docx >"$log" 2>&1) || {
 	cat "$log" >&2
 	fail "book render"

@@ -107,11 +107,10 @@ local function is_relative_page_link(target)
 end
 
 --- Get the folder of the page, from the project root.
+--- A book is one merged document, so the folder of the chapter comes first.
 --- Outside a project, or when Quarto gives no input file, this is the root.
 --- @return string folder The folder, or `.` for the root
 local function page_folder()
-  -- A book merges its chapters into one document, so the input file is not
-  -- the chapter. Quarto gives the folder of each chapter instead.
   if chapter_folder then return chapter_folder end
   local root = quarto.project and quarto.project.directory
   local dir = engine.document_dir()
@@ -119,29 +118,28 @@ local function page_folder()
   return pandoc.path.make_relative(dir, root)
 end
 
---- Percent-encode the characters that a folder name can hold and a URL cannot.
---- The link target is already encoded, the folder name is not.
---- @param segment string One folder name
+--- Percent-encode a folder path for a URL (RFC 3986, section 3.3).
+--- Every byte that a path segment cannot hold is encoded.
+--- @param folder string The folder, with `/` between its segments
 --- @return string
-local function encode_segment(segment)
-  return (segment:gsub('[ "#%%<>?%[%]^`{|}]', function(c)
+local function encode_folder(folder)
+  return (folder:gsub("[^A-Za-z0-9%-._~!$&'()*+,;=:@/]", function(c)
     return string.format('%%%02X', c:byte())
   end))
 end
 
 --- Resolve a path against a folder, segment by segment.
---- `pandoc.path.normalize` keeps `..`, so it cannot do this.
 --- A path that starts with `/` is read from the project root, as Quarto does.
+--- The folder is encoded for a URL. The path is kept as the author wrote it,
+--- because it can already hold percent-encoded characters.
 --- @param path string The path part of a link target
 --- @param folder string The folder of the page, from the project root
 --- @return string|nil resolved The path from the root, or nil when it leaves the root
 local function resolve_path(path, folder)
-  local segments = {}
   if path:sub(1, 1) ~= '/' then
-    for segment in folder:gmatch('[^/\\]+') do
-      if segment ~= '.' then table.insert(segments, encode_segment(segment)) end
-    end
+    path = encode_folder((folder:gsub('\\', '/'))) .. '/' .. path
   end
+  local segments = {}
   for segment in path:gmatch('[^/]+') do
     if segment == '..' then
       if not table.remove(segments) then return nil end
@@ -201,16 +199,19 @@ local function track_chapter()
   return nil
 end
 
+--- Whether Quarto gives the folder of each chapter of a book.
+--- Quarto 1.11.9 does; some Quarto 2 builds do not.
+local has_chapter_folders = quarto.utils.file_metadata_filter ~= nil
+  and quarto.utils.combineFilters ~= nil
+  and quarto.doc.file_metadata ~= nil
+
 --- Build the pass that rewrites links.
 --- In a book it also reads the chapter markers, in the same walk as the links.
 --- @return table filter
 local function link_filter()
-  local utils = quarto.utils
-  if not (utils.file_metadata_filter and utils.combineFilters and quarto.doc.file_metadata) then
-    return { Link = rewrite_link }
-  end
-  return utils.combineFilters({
-    utils.file_metadata_filter(),
+  if not has_chapter_folders then return { Link = rewrite_link } end
+  return quarto.utils.combineFilters({
+    quarto.utils.file_metadata_filter(),
     { RawInline = track_chapter, Link = rewrite_link }
   })
 end
@@ -255,6 +256,12 @@ return check.guard(checker, {
           "site-url not found in project metadata; links left unchanged. " ..
             "Set 'site-url' under 'website' or 'book' in '_quarto.yml'. " ..
             "For a single file, set 'website: site-url:' in the front matter."
+        )
+      elseif not has_chapter_folders and engine.project_kind(meta) == 'book' then
+        log.log_warning(
+          EXTENSION_NAME,
+          "This version of Quarto does not give the folder of a book chapter; " ..
+            "links in a chapter in a subfolder can point at the wrong address."
         )
       end
 

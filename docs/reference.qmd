@@ -101,3 +101,4 @@ The HTML slide formats are rewritten despite being HTML, because a deck is a sin
 - The suffix must end the path: `notes.qmd.backup` is not a cross-page link and is not rewritten.
 - A leading `/` is treated as relative to `site-url`, not to the host, so a link to another site on the same domain is rewritten into this one.
 - Outside a project, the filter reads each target from the root of `site-url`.
+- In a book, the filter needs a Quarto version that gives the folder of each chapter. Quarto 1.11.9 and later do. With a version that does not, the filter gives a warning.
