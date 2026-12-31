@@ -4,6 +4,9 @@ project:
     - enabled.qmd
     - disabled.qmd
     - disabled-string.qmd
+    - guide/page.qmd
+    - guide/other.qmd
+    - my étude/page.qmd
 
 website:
   site-url: "https://example.com/site"

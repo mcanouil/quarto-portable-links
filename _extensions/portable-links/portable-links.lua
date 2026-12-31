@@ -46,6 +46,15 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- @type string|nil The resolved site URL from project metadata
 local site_url = nil
 
+--- @type string|nil The folder of the current book chapter, from the project root
+local chapter_folder = nil
+
+--- @type string|nil The folder of the document, from the project root
+local document_folder = nil
+
+--- @type boolean Whether a target that leaves the project was already reported
+local warned_outside = false
+
 -- ============================================================================
 -- HELPER FUNCTIONS (PRIVATE)
 -- ============================================================================
@@ -100,17 +109,133 @@ local function is_relative_page_link(target)
   return false
 end
 
+--- Get the folder of the document, from the project root.
+--- Outside a project, or when Quarto gives no input file, this is the root.
+--- @return string folder The folder, or `.` for the root
+local function find_document_folder()
+  local root = quarto.project and quarto.project.directory
+  if not root then return '.' end
+  local dir, reason = engine.document_dir()
+  if not dir then
+    if reason then
+      log.log_warning(
+        EXTENSION_NAME,
+        "Could not find the folder of the page (" .. reason ..
+          "); links in a page in a subfolder can point at the wrong address."
+      )
+    end
+    return '.'
+  end
+  return pandoc.path.make_relative(dir, root)
+end
+
+--- Get the folder of the page, from the project root.
+--- A book is one merged document, so the folder of the chapter comes first.
+--- `engine.document_dir` can list directories, so its result is kept.
+--- @return string folder The folder, or `.` for the root
+local function page_folder()
+  if chapter_folder then return chapter_folder end
+  document_folder = document_folder or find_document_folder()
+  return document_folder
+end
+
+--- Percent-encode a folder path for a URL (RFC 3986, section 3.3).
+--- Every byte that a path segment cannot hold is encoded.
+--- @param folder string The folder, with `/` between its segments
+--- @return string
+local function encode_folder(folder)
+  return (folder:gsub("[^A-Za-z0-9%-._~!$&'()*+,;=:@/]", function(c)
+    return string.format('%%%02X', c:byte())
+  end))
+end
+
+--- Resolve a path against a folder, segment by segment.
+--- A path that starts with `/` is read from the project root, as Quarto does.
+--- The folder is encoded for a URL. The path is kept as the author wrote it,
+--- because it can already hold percent-encoded characters.
+--- @param path string The path part of a link target
+--- @param folder string The folder of the page, from the project root
+--- @return string|nil resolved The path from the root, or nil when it leaves the root
+local function resolve_path(path, folder)
+  if path:sub(1, 1) ~= '/' then
+    path = encode_folder((folder:gsub('\\', '/'))) .. '/' .. path
+  end
+  local segments = {}
+  for segment in path:gmatch('[^/]+') do
+    if segment == '..' then
+      if not table.remove(segments) then return nil end
+    elseif segment ~= '.' then
+      table.insert(segments, segment)
+    end
+  end
+  return table.concat(segments, '/')
+end
+
 --- Rewrite a relative page link target to an absolute URL.
---- Normalises .qmd extensions to .html, strips leading ./ and /, and
---- prepends the site-url.
+--- Resolves the path from the folder of the page, normalises a .qmd
+--- extension to .html, and prepends the site-url.
 --- @param target string The original relative link target
 --- @param base_url string The site-url to prepend
---- @return string The rewritten absolute URL
+--- @return string|nil url The absolute URL, or nil when the target leaves the project
 local function rewrite_target(target, base_url)
-  local rewritten = target:gsub('%.qmd([#?])', '.html%1'):gsub('%.qmd$', '.html')
-  rewritten = rewritten:gsub('^%./', ''):gsub('^/+', '')
+  local path, suffix = target:match('^([^#?]*)(.*)$')
+  local resolved = resolve_path(path:gsub('%.qmd$', '.html'), page_folder())
+  if not resolved then return nil end
   local separator = base_url:match('/$') and '' or '/'
-  return base_url .. separator .. rewritten
+  return base_url .. separator .. resolved .. suffix
+end
+
+--- Rewrite relative cross-page links to absolute URLs.
+--- @param el pandoc.Link The link element
+--- @return pandoc.Link|nil The rewritten link, or nil to leave unchanged
+local function rewrite_link(el)
+  if not site_url then return nil end
+  if not is_relative_page_link(el.target) then return nil end
+
+  local url = rewrite_target(el.target, site_url)
+  if not url then
+    if not warned_outside then
+      warned_outside = true
+      log.log_warning(
+        EXTENSION_NAME,
+        "'" .. el.target .. "' leaves the project, so it is not a page of this site; " ..
+          "links like this are left as written."
+      )
+    end
+    return nil
+  end
+
+  el.target = url
+  return el
+end
+
+--- Record the folder of the book chapter that the walk has reached.
+--- A marker for an included file carries no folder, so it changes nothing.
+--- @return nil
+local function track_chapter()
+  local state = quarto.doc.file_metadata()
+  if state and state.file and state.file.resourceDir then
+    chapter_folder = state.file.resourceDir
+  end
+  return nil
+end
+
+--- Whether Quarto gives the folder of each chapter of a book.
+--- Quarto 1.11.9 does; some Quarto 2 builds do not.
+local has_chapter_folders = quarto.utils ~= nil
+  and quarto.utils.file_metadata_filter ~= nil
+  and quarto.utils.combineFilters ~= nil
+  and quarto.doc.file_metadata ~= nil
+
+--- Build the pass that rewrites links.
+--- In a book it also reads the chapter markers, in the same walk as the links.
+--- @return table filter
+local function link_filter()
+  if not has_chapter_folders then return { Link = rewrite_link } end
+  return quarto.utils.combineFilters({
+    quarto.utils.file_metadata_filter(),
+    { RawInline = track_chapter, Link = rewrite_link }
+  })
 end
 
 -- ============================================================================
@@ -129,6 +254,9 @@ return check.guard(checker, {
       -- Reset per-document state so a previous render in the same process
       -- does not leak its site-url into this one.
       site_url = nil
+      chapter_folder = nil
+      document_folder = nil
+      warned_outside = false
 
       if quarto.doc.is_format('html') and not is_html_slides() then return nil end
 
@@ -149,24 +277,19 @@ return check.guard(checker, {
         log.log_warning(
           EXTENSION_NAME,
           "site-url not found in project metadata; links left unchanged. " ..
-            "Set 'site-url' under 'website' or 'book' in '_quarto.yml' (project config), " ..
-            "not in the document front matter."
+            "Set 'site-url' under 'website' or 'book' in '_quarto.yml'. " ..
+            "For a single file, set 'website: site-url:' in the front matter."
+        )
+      elseif not has_chapter_folders and engine.project_kind(meta) == 'book' then
+        log.log_warning(
+          EXTENSION_NAME,
+          "This version of Quarto does not give the folder of a book chapter; " ..
+            "links in a chapter in a subfolder can point at the wrong address."
         )
       end
 
       return nil
     end
   },
-  {
-    --- Rewrite relative cross-page links to absolute URLs.
-    --- @param el pandoc.Link The link element
-    --- @return pandoc.Link|nil The rewritten link, or nil to leave unchanged
-    Link = function(el)
-      if not site_url then return nil end
-      if not is_relative_page_link(el.target) then return nil end
-
-      el.target = rewrite_target(el.target, site_url)
-      return el
-    end
-  }
+  link_filter()
 })

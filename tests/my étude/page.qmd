@@ -1,0 +1,8 @@
+---
+title: folder with a space and an accent
+format: gfm
+filters:
+  - portable-links
+---
+
+See [a sibling](other.qmd) and [an encoded one](other%20page.qmd).

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix: Resolve a link from the folder of its page or book chapter, so a link from a subfolder points at the right address. A link that goes above the project root is now left as written, with a warning. (#42)
+- fix: Correct the warning for a missing `site-url`, which now names `website: site-url:` in the front matter as the way for a single file. (#42)
+
 ## 0.4.0 (2026-12-02)
 
 - feat: Add the guard for the `enabled` switch, so a page with `enabled: false` is left untouched.
