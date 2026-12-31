@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: A wrong option no longer makes Quarto 2 end with an error. Both versions of Quarto now show a warning and write the page.
 - fix: Resolve a link from the folder of its page or book chapter, so a link from a subfolder points at the right address. A link that goes above the project root is now left as written, with a warning. (#42)
 - fix: Correct the warning for a missing `site-url`, which now names `website: site-url:` in the front matter as the way for a single file. (#42)
 - fix: Rewrite links to other pages in EPUB to the website, where they did not work before. In an EPUB book, a link to a chapter of the book stays inside the EPUB. (#43)
