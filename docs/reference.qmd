@@ -50,19 +50,29 @@ A link is rewritten when all of these hold:
 
 Rewriting then:
 
+- reads the target from the folder of the page, or from the project root if the target starts with `/`;
+- removes each `.` segment, and each `..` segment together with the folder before it;
 - replaces a `.qmd` suffix with `.html`;
-- strips a leading `./` or `/`;
 - joins the result to `site-url`;
 - keeps any `#fragment` or `?query` intact.
 
+In a book, the folder of the page is the folder of the chapter.
+Quarto merges the chapters into one document, and the filter reads the folder of each chapter from Quarto.
+
+A target that goes above the project root is not a page of the site.
+The filter leaves it as written and gives one warning for each document.
+
+The table shows the result for a page in the folder `guide`.
+
 | Written | Becomes |
 | --- | --- |
-| `methods.qmd` | `https://example.com/my-site/methods.html` |
-| `./methods.qmd` | `https://example.com/my-site/methods.html` |
+| `methods.qmd` | `https://example.com/my-site/guide/methods.html` |
+| `./methods.qmd` | `https://example.com/my-site/guide/methods.html` |
 | `/methods.qmd` | `https://example.com/my-site/methods.html` |
-| `../other/methods.qmd` | `https://example.com/my-site/../other/methods.html` |
-| `appendix.html#notes` | `https://example.com/my-site/appendix.html#notes` |
-| `search.html?q=term` | `https://example.com/my-site/search.html?q=term` |
+| `../other/methods.qmd` | `https://example.com/my-site/other/methods.html` |
+| `../../methods.qmd` | unchanged, with a warning |
+| `appendix.html#notes` | `https://example.com/my-site/guide/appendix.html#notes` |
+| `search.html?q=term` | `https://example.com/my-site/guide/search.html?q=term` |
 | `#section` | unchanged |
 | `https://quarto.org` | unchanged |
 | `mailto:someone@example.com` | unchanged |
@@ -90,4 +100,4 @@ The HTML slide formats are rewritten despite being HTML, because a deck is a sin
 - Only `.qmd` and `.html` targets are rewritten, so a link to a data file or an image is left as written.
 - The suffix must end the path: `notes.qmd.backup` is not a cross-page link and is not rewritten.
 - A leading `/` is treated as relative to `site-url`, not to the host, so a link to another site on the same domain is rewritten into this one.
-- A `../` segment is carried into the URL rather than resolved, and the reader's browser resolves it against `site-url`.
+- Outside a project, the filter reads each target from the root of `site-url`.

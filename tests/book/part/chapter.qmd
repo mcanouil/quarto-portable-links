@@ -1,0 +1,13 @@
+# Chapter
+
+See [a sibling](sibling.qmd) and [the parent](../index.qmd).
+
+{{< include _include.qmd >}}
+
+::: {.callout-note}
+See [in a callout](callout.qmd).
+:::
+
+| Table                   |
+| ----------------------- |
+| [in a table](table.qmd) |

@@ -1,0 +1,8 @@
+---
+title: sibling
+format: gfm
+filters:
+  - portable-links
+---
+
+A sibling of [the page](page.qmd?view=a/../b).

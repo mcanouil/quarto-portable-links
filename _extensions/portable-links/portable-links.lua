@@ -46,6 +46,12 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- @type string|nil The resolved site URL from project metadata
 local site_url = nil
 
+--- @type string|nil The folder of the current book chapter, from the project root
+local chapter_folder = nil
+
+--- @type boolean Whether a target that leaves the project was already reported
+local warned_outside = false
+
 -- ============================================================================
 -- HELPER FUNCTIONS (PRIVATE)
 -- ============================================================================
@@ -100,17 +106,113 @@ local function is_relative_page_link(target)
   return false
 end
 
+--- Get the folder of the page, from the project root.
+--- Outside a project, or when Quarto gives no input file, this is the root.
+--- @return string folder The folder, or `.` for the root
+local function page_folder()
+  -- A book merges its chapters into one document, so the input file is not
+  -- the chapter. Quarto gives the folder of each chapter instead.
+  if chapter_folder then return chapter_folder end
+  local root = quarto.project and quarto.project.directory
+  local dir = engine.document_dir()
+  if not root or not dir then return '.' end
+  return pandoc.path.make_relative(dir, root)
+end
+
+--- Percent-encode the characters that a folder name can hold and a URL cannot.
+--- The link target is already encoded, the folder name is not.
+--- @param segment string One folder name
+--- @return string
+local function encode_segment(segment)
+  return (segment:gsub('[ "#%%<>?%[%]^`{|}]', function(c)
+    return string.format('%%%02X', c:byte())
+  end))
+end
+
+--- Resolve a path against a folder, segment by segment.
+--- `pandoc.path.normalize` keeps `..`, so it cannot do this.
+--- A path that starts with `/` is read from the project root, as Quarto does.
+--- @param path string The path part of a link target
+--- @param folder string The folder of the page, from the project root
+--- @return string|nil resolved The path from the root, or nil when it leaves the root
+local function resolve_path(path, folder)
+  local segments = {}
+  if path:sub(1, 1) ~= '/' then
+    for segment in folder:gmatch('[^/\\]+') do
+      if segment ~= '.' then table.insert(segments, encode_segment(segment)) end
+    end
+  end
+  for segment in path:gmatch('[^/]+') do
+    if segment == '..' then
+      if not table.remove(segments) then return nil end
+    elseif segment ~= '.' then
+      table.insert(segments, segment)
+    end
+  end
+  return table.concat(segments, '/')
+end
+
 --- Rewrite a relative page link target to an absolute URL.
---- Normalises .qmd extensions to .html, strips leading ./ and /, and
---- prepends the site-url.
+--- Resolves the path from the folder of the page, normalises a .qmd
+--- extension to .html, and prepends the site-url.
 --- @param target string The original relative link target
 --- @param base_url string The site-url to prepend
---- @return string The rewritten absolute URL
+--- @return string|nil url The absolute URL, or nil when the target leaves the project
 local function rewrite_target(target, base_url)
-  local rewritten = target:gsub('%.qmd([#?])', '.html%1'):gsub('%.qmd$', '.html')
-  rewritten = rewritten:gsub('^%./', ''):gsub('^/+', '')
+  local path, suffix = target:match('^([^#?]*)(.*)$')
+  local resolved = resolve_path(path:gsub('%.qmd$', '.html'), page_folder())
+  if not resolved then return nil end
   local separator = base_url:match('/$') and '' or '/'
-  return base_url .. separator .. rewritten
+  return base_url .. separator .. resolved .. suffix
+end
+
+--- Rewrite relative cross-page links to absolute URLs.
+--- @param el pandoc.Link The link element
+--- @return pandoc.Link|nil The rewritten link, or nil to leave unchanged
+local function rewrite_link(el)
+  if not site_url then return nil end
+  if not is_relative_page_link(el.target) then return nil end
+
+  local url = rewrite_target(el.target, site_url)
+  if not url then
+    if not warned_outside then
+      warned_outside = true
+      log.log_warning(
+        EXTENSION_NAME,
+        "'" .. el.target .. "' leaves the project, so it is not a page of this site; " ..
+          "links like this are left as written."
+      )
+    end
+    return nil
+  end
+
+  el.target = url
+  return el
+end
+
+--- Record the folder of the book chapter that the walk has reached.
+--- A marker for an included file carries no folder, so it changes nothing.
+--- @return nil
+local function track_chapter()
+  local state = quarto.doc.file_metadata()
+  if state and state.file and state.file.resourceDir then
+    chapter_folder = state.file.resourceDir
+  end
+  return nil
+end
+
+--- Build the pass that rewrites links.
+--- In a book it also reads the chapter markers, in the same walk as the links.
+--- @return table filter
+local function link_filter()
+  local utils = quarto.utils
+  if not (utils.file_metadata_filter and utils.combineFilters and quarto.doc.file_metadata) then
+    return { Link = rewrite_link }
+  end
+  return utils.combineFilters({
+    utils.file_metadata_filter(),
+    { RawInline = track_chapter, Link = rewrite_link }
+  })
 end
 
 -- ============================================================================
@@ -129,6 +231,8 @@ return check.guard(checker, {
       -- Reset per-document state so a previous render in the same process
       -- does not leak its site-url into this one.
       site_url = nil
+      chapter_folder = nil
+      warned_outside = false
 
       if quarto.doc.is_format('html') and not is_html_slides() then return nil end
 
@@ -149,24 +253,13 @@ return check.guard(checker, {
         log.log_warning(
           EXTENSION_NAME,
           "site-url not found in project metadata; links left unchanged. " ..
-            "Set 'site-url' under 'website' or 'book' in '_quarto.yml' (project config), " ..
-            "not in the document front matter."
+            "Set 'site-url' under 'website' or 'book' in '_quarto.yml'. " ..
+            "For a single file, set 'website: site-url:' in the front matter."
         )
       end
 
       return nil
     end
   },
-  {
-    --- Rewrite relative cross-page links to absolute URLs.
-    --- @param el pandoc.Link The link element
-    --- @return pandoc.Link|nil The rewritten link, or nil to leave unchanged
-    Link = function(el)
-      if not site_url then return nil end
-      if not is_relative_page_link(el.target) then return nil end
-
-      el.target = rewrite_target(el.target, site_url)
-      return el
-    end
-  }
+  link_filter()
 })

@@ -1,0 +1,13 @@
+---
+title: page in a folder
+format: gfm
+filters:
+  - portable-links
+---
+
+- [sibling](other.qmd)
+- [parent](../enabled.qmd)
+- [from the root](/guide/other.qmd)
+- [deeper](./deep/d.qmd#sec)
+- [outside](../../x.qmd)
+- [outside again](../../y.qmd)
