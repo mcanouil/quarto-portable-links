@@ -114,8 +114,18 @@ end
 --- @return string folder The folder, or `.` for the root
 local function find_document_folder()
   local root = quarto.project and quarto.project.directory
-  local dir = engine.document_dir()
-  if not root or not dir then return '.' end
+  if not root then return '.' end
+  local dir, reason = engine.document_dir()
+  if not dir then
+    if reason then
+      log.log_warning(
+        EXTENSION_NAME,
+        "Could not find the folder of the page (" .. reason ..
+          "); links in a page in a subfolder can point at the wrong address."
+      )
+    end
+    return '.'
+  end
   return pandoc.path.make_relative(dir, root)
 end
 
