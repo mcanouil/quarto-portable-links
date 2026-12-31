@@ -85,14 +85,33 @@ The table shows the result for a page in the folder `guide`.
 
 | Rewritten | Left alone |
 | --- | --- |
-| PDF, LaTeX, Typst, Word, PowerPoint, and other non-HTML formats. | Plain HTML. |
+| PDF, LaTeX, Typst, Word, PowerPoint, `epub`, and other non-HTML formats. | Plain HTML. |
 | `revealjs`, `slidy`, `s5`, `dzslides`, `slideous`. | Format extensions built on the `html` base format. |
-| | `epub`. |
 
 : Which formats the filter touches. {.striped .hover tbl-colwidths="[50,50]"}
 
 The formats left alone are the ones where a relative cross-page link already resolves.
 The HTML slide formats are rewritten despite being HTML, because a deck is a single self-contained file with no sibling pages to link to.
+
+## EPUB
+
+An EPUB is one file, so a link to a page that it does not hold goes to the website.
+
+| Document | Result |
+| --- | --- |
+| A book. | A link to a chapter of the same book stays inside the EPUB. A link to any other page goes to the website. |
+| A single page. | A link to any other page goes to the website. |
+
+: What a link becomes in EPUB. {.striped .hover tbl-colwidths="[25,75]"}
+
+A link to a chapter points at the identifier of the first level 1 heading of the chapter.
+A link with a `#fragment` points at the heading, div or span that has this identifier.
+
+A link to a chapter goes to the website when the EPUB has no certain place for it:
+
+- the chapter has no title and the link has no `#fragment`;
+- the chapter does not hold the identifier, or more than one element has it;
+- the identifier belongs to a figure, a table or a code listing.
 
 ## Limitations
 

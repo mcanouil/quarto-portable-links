@@ -141,7 +141,7 @@ See the [Reference](reference.qmd) for the rewriting rules, and the [Examples](e
 
 | Rewritten | Left alone |
 | --- | --- |
-| PDF, LaTeX, Typst, Word, PowerPoint, and every other non-HTML format. | Plain HTML, format extensions built on `html`, and `epub`. |
+| PDF, LaTeX, Typst, Word, PowerPoint, `epub`, and every other non-HTML format. | Plain HTML and format extensions built on `html`. |
 | The HTML slide formats: `revealjs`, `slidy`, `s5`, `dzslides`, `slideous`. | |
 
 : Which formats the filter touches. {.striped .hover tbl-colwidths="[50,50]"}

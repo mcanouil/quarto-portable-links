@@ -1,0 +1,1 @@
+A chapter with no heading and [a marked place]{#bare-spot}.

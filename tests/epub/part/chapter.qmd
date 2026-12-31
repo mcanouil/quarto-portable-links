@@ -1,0 +1,21 @@
+# Chapter
+
+Back to [earlier](../index.qmd).
+
+## Inside
+
+Text.
+
+A [marked place]{#spot}.
+
+```{#lst-code .python}
+pass
+```
+
+| A   |
+| --- |
+| 1   |
+
+: Numbers {#tbl-numbers}
+
+![Figure](dot.svg){#fig-dot}
