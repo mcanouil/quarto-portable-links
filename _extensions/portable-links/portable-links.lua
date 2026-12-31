@@ -300,9 +300,9 @@ end
 return check.guard(checker, {
   {
     --- Resolve site-url from project metadata.
-    --- Skips entirely for plain HTML, html-based format extensions, and epub
-    --- where cross-page links already work.
-    --- HTML slide formats are processed like other non-HTML formats.
+    --- Skips entirely for plain HTML and html-based format extensions, where
+    --- cross-page links already work.
+    --- EPUB and HTML slide formats are processed like other non-HTML formats.
     --- @param meta table The document metadata table
     --- @return nil
     Meta = function(meta)
