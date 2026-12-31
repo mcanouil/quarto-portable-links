@@ -49,6 +49,9 @@ local site_url = nil
 --- @type string|nil The folder of the current book chapter, from the project root
 local chapter_folder = nil
 
+--- @type string|nil The folder of the document, from the project root
+local document_folder = nil
+
 --- @type boolean Whether a target that leaves the project was already reported
 local warned_outside = false
 
@@ -106,16 +109,24 @@ local function is_relative_page_link(target)
   return false
 end
 
---- Get the folder of the page, from the project root.
---- A book is one merged document, so the folder of the chapter comes first.
+--- Get the folder of the document, from the project root.
 --- Outside a project, or when Quarto gives no input file, this is the root.
 --- @return string folder The folder, or `.` for the root
-local function page_folder()
-  if chapter_folder then return chapter_folder end
+local function find_document_folder()
   local root = quarto.project and quarto.project.directory
   local dir = engine.document_dir()
   if not root or not dir then return '.' end
   return pandoc.path.make_relative(dir, root)
+end
+
+--- Get the folder of the page, from the project root.
+--- A book is one merged document, so the folder of the chapter comes first.
+--- `engine.document_dir` can list directories, so its result is kept.
+--- @return string folder The folder, or `.` for the root
+local function page_folder()
+  if chapter_folder then return chapter_folder end
+  document_folder = document_folder or find_document_folder()
+  return document_folder
 end
 
 --- Percent-encode a folder path for a URL (RFC 3986, section 3.3).
@@ -201,7 +212,8 @@ end
 
 --- Whether Quarto gives the folder of each chapter of a book.
 --- Quarto 1.11.9 does; some Quarto 2 builds do not.
-local has_chapter_folders = quarto.utils.file_metadata_filter ~= nil
+local has_chapter_folders = quarto.utils ~= nil
+  and quarto.utils.file_metadata_filter ~= nil
   and quarto.utils.combineFilters ~= nil
   and quarto.doc.file_metadata ~= nil
 
@@ -233,6 +245,7 @@ return check.guard(checker, {
       -- does not leak its site-url into this one.
       site_url = nil
       chapter_folder = nil
+      document_folder = nil
       warned_outside = false
 
       if quarto.doc.is_format('html') and not is_html_slides() then return nil end
