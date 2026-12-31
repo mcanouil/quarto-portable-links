@@ -2,6 +2,7 @@ _extensions/
 *.md
 .quarto/
 _book/
+*.epub
 
 /.quarto/
 **/*.quarto_ipynb
