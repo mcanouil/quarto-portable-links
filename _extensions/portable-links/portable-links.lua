@@ -262,6 +262,8 @@ local function index_chapters(doc)
   doc:walk(quarto.utils.combineFilters({
     quarto.utils.file_metadata_filter(),
     {
+      -- A span must be read after the block marker of its chapter.
+      traverse = 'topdown',
       RawBlock = function()
         local file = quarto.doc.file_metadata().file
         if file and file.bookItemType then
