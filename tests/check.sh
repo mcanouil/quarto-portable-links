@@ -86,6 +86,7 @@ has_link "$chapter#chapter" "from the root"
 has_link "$chapter#chapter" "as html"
 has_link "$chapter#inside" "anchor"
 has_link "$chapter#my-own-id" "custom id"
+has_link "$site/part/chapter.html#my-own-id" "anchor of another chapter"
 has_link "$chapter#spot" "span"
 # Pandoc does not find the chapter file for these ids, so they must not stay
 # as a bare `#id`.
@@ -102,7 +103,7 @@ has_link "https://quarto.org/docs/x.html" "external"
 
 internal="$(grep -oE 'ch[0-9]+\.xhtml#[^"]+' <<<"$links")"
 while IFS='#' read -r file id; do
-	unzip -p "$book" "EPUB/text/$file" | grep -qF "id=\"$id\"" || fail "$file holds no id $id"
+	grep -qF "id=\"$id\"" <<<"$(unzip -p "$book" "EPUB/text/$file")" || fail "$file holds no id $id"
 done <<<"$internal"
 
 echo "OK"

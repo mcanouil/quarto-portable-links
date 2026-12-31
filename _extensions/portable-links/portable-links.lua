@@ -56,8 +56,8 @@ local document_folder = nil
 --- @type table<string, string> For an EPUB book, the first heading id of each chapter page
 local chapters = {}
 
---- @type table<string, integer> For an EPUB book, how many elements hold each id
-local id_count = {}
+--- @type table<string, string|false> For an EPUB book, the chapter page of each id, false when two hold it
+local id_page = {}
 
 --- @type boolean Whether a target that leaves the project was already reported
 local warned_outside = false
@@ -186,7 +186,7 @@ local function chapter_target(page, suffix)
   local decoded = page:gsub('%%(%x%x)', function(hex) return string.char(tonumber(hex, 16)) end)
   local first = chapters[decoded]
   local id = first and (suffix:match('#(.+)$') or first)
-  return id and id_count[id] == 1 and '#' .. id or nil
+  return id and id_page[id] == decoded and '#' .. id or nil
 end
 
 --- Rewrite a relative page link target to an absolute URL.
@@ -247,7 +247,7 @@ local has_chapter_folders = quarto.utils ~= nil
   and quarto.utils.combineFilters ~= nil
   and quarto.doc.file_metadata ~= nil
 
---- Record the chapters of an EPUB book and count the ids of the document.
+--- Record the chapters of an EPUB book and the chapter that holds each id.
 --- Pandoc finds the chapter file only for the id of a heading, a div or a span.
 --- Quarto merges the chapters and gives each heading its id before this runs.
 --- @param doc pandoc.Pandoc
@@ -257,7 +257,7 @@ local function index_chapters(doc)
   local page = nil
   local function count(el)
     local id = el.identifier
-    if id ~= '' then id_count[id] = (id_count[id] or 0) + 1 end
+    if id ~= '' then id_page[id] = id_page[id] == nil and page or false end
   end
   doc:walk(quarto.utils.combineFilters({
     quarto.utils.file_metadata_filter(),
@@ -312,7 +312,7 @@ return check.guard(checker, {
       chapter_folder = nil
       document_folder = nil
       warned_outside = false
-      chapters, id_count = {}, {}
+      chapters, id_page = {}, {}
 
       if quarto.doc.is_format('html') and not (is_html_slides() or quarto.doc.is_format('epub')) then return nil end
 

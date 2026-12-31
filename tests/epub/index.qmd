@@ -9,6 +9,7 @@
 - [table](part/chapter.qmd#tbl-numbers)
 - [figure](part/chapter.qmd#fig-dot)
 - [no such anchor](part/chapter.qmd#nowhere)
+- [anchor of another chapter](part/chapter.qmd#my-own-id)
 - [custom id](custom.qmd)
 - [no title](untitled.qmd)
 - [twin](second-twin.qmd)
