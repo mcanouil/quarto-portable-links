@@ -1,0 +1,27 @@
+---
+title: "Links that leave the project"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    gfm:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: 'leaves the project'
+        count: 1
+      ensureFileRegexMatches:
+        -
+          - '\[outside\]\(\.\./\.\./x\.qmd\)'
+          - '\[outside again\]\(\.\./\.\./y\.qmd\)'
+          - '\[inside\]\(https://example\.com/site/guide/other\.html\)'
+---
+
+- [outside](../../x.qmd)
+- [outside again](../../y.qmd)
+- [inside](other.qmd)

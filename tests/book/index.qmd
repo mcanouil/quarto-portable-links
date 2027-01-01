@@ -1,3 +1,12 @@
-# Preface
+---
+title: "Preface"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        check: bash _checks/book-links.sh
+    docx:
+      noErrorsOrWarnings: true
+---
 
 See [from the preface](part/chapter.qmd).

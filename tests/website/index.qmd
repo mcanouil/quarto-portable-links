@@ -1,0 +1,11 @@
+---
+title: "Site URL of the project"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[methods page\]\(https://example\.com/web/methods\.html\)'
+---
+
+See the [methods page](methods.qmd).

@@ -1,8 +1,20 @@
 ---
-title: folder with a space and an accent
-format: gfm
+title: "Folder with a space and an accent"
+format:
+  gfm:
+    wrap: none
 filters:
   - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[a sibling\]\(https://example\.com/site/my%20%C3%A9tude/other\.html\)'
+          # q2 wraps the line inside the link text.
+          - 'an encoded\s+one\]\(https://example\.com/site/my%20%C3%A9tude/other%20page\.html\)'
 ---
 
 See [a sibling](other.qmd) and [an encoded one](other%20page.qmd).

@@ -1,13 +1,26 @@
 ---
-title: page in a folder
-format: gfm
+title: "Page in a folder"
+format:
+  gfm:
+    wrap: none
 filters:
   - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[sibling\]\(https://example\.com/site/guide/other\.html\)'
+          - '\[parent\]\(https://example\.com/site/enabled\.html\)'
+          - '\[from the root\]\(https://example\.com/site/guide/other\.html\)'
+          - '\[deeper\]\(https://example\.com/site/guide/deep/d\.html#sec\)'
+          - '\[query\]\(https://example\.com/site/guide/page\.html\?view=a/\.\./b\)'
 ---
 
 - [sibling](other.qmd)
 - [parent](../enabled.qmd)
 - [from the root](/guide/other.qmd)
 - [deeper](./deep/d.qmd#sec)
-- [outside](../../x.qmd)
-- [outside again](../../y.qmd)
+- [query](page.qmd?view=a/../b)

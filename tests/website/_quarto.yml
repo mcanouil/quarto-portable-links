@@ -1,0 +1,12 @@
+project:
+  type: website
+
+website:
+  site-url: "https://example.com/web"
+
+filters:
+  - portable-links
+
+format:
+  gfm:
+    wrap: none

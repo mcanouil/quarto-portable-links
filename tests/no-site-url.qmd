@@ -1,0 +1,21 @@
+---
+title: "No site URL"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+_quarto:
+  tests:
+    gfm:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: 'site-url not found in project metadata; links left unchanged'
+        count: 1
+      ensureFileRegexMatches:
+        -
+          - '\[methods page\]\(methods\.qmd\)'
+---
+
+See the [methods page](methods.qmd).

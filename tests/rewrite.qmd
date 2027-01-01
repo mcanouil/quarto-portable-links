@@ -1,0 +1,30 @@
+---
+title: "Rewritten links"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[a qmd page\]\(https://example\.com/site/methods\.html\)'
+          - '\[an html page\]\(https://example\.com/site/results\.html\)'
+          - '\[a section\]\(https://example\.com/site/methods\.html#data\)'
+          - '\[an html section\]\(https://example\.com/site/results\.html#tables\)'
+          - '\[a query\]\(https://example\.com/site/methods\.html\?q=term\)'
+          - '\[an html query\]\(https://example\.com/site/results\.html\?q=term\)'
+        -
+          - '\.qmd'
+---
+
+- [a qmd page](methods.qmd)
+- [an html page](results.html)
+- [a section](methods.qmd#data)
+- [an html section](results.html#tables)
+- [a query](methods.qmd?q=term)
+- [an html query](results.html?q=term)

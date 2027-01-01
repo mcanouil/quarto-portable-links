@@ -1,0 +1,21 @@
+---
+title: "Site URL of a book, in the document"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+book:
+  site-url: "https://example.com/from-book"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        q2: "defect: q2 reads a single page with `book` metadata as a book, and the filter warns about chapter folders (q2 2.0.56)."
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\(https://example\.com/from-book/methods\.html\)'
+---
+
+See the [methods page](methods.qmd).

@@ -1,4 +1,17 @@
-# Preface
+---
+title: "Preface"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        check: bash _checks/epub-book-links.sh
+    epub:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: "Duplicate identifier .twin."
+        count: 1
+---
 
 - [later](part/chapter.qmd)
 - [from the root](/part/chapter.qmd)
