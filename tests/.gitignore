@@ -1,9 +1,4 @@
-_extensions/
-*.md
-.quarto/
-_book/
-*.epub
-
 /.quarto/
 **/*.quarto_ipynb
-*_files/
+/_output/
+/_results/

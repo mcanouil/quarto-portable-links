@@ -1,0 +1,26 @@
+---
+title: "Wrong value of enabled"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+extensions:
+  portable-links:
+    enabled: maybe
+_quarto:
+  tests:
+    gfm:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: 'portable-links.*enabled'
+        count: 1
+      ensureFileRegexMatches:
+        -
+          - '\(https://example\.com/site/methods\.html\)'
+---
+
+See the [methods page](methods.qmd).

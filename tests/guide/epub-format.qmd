@@ -1,8 +1,15 @@
 ---
-title: EPUB page in a folder
+title: "EPUB page in a folder"
 format: epub
 filters:
   - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        check: bash _checks/epub-page.sh
 ---
 
 - [subfolder](deep/d.qmd)

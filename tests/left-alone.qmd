@@ -1,0 +1,33 @@
+---
+title: "Links left as written"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[rewritten\]\(https://example\.com/site/methods\.html\)'
+          - '\[anchor\]\(#data\)'
+          - '\[elsewhere\]\(https://quarto\.org/docs/x\.html\)'
+          # Quarto itself writes one slash, with and without the extension.
+          - '\[protocol relative\]\(//?quarto\.org/docs/x\.qmd\)'
+          - '\[mail\]\(mailto:page\.qmd\)'
+          - '\[backup\]\(methods\.qmd\.backup\)'
+          - '\[markdown\]\(notes\.md\)'
+        -
+          - 'example\.com/site/(docs|quarto|#|notes|methods\.qmd|page)'
+---
+
+- [rewritten](methods.qmd)
+- [anchor](#data)
+- [elsewhere](https://quarto.org/docs/x.html)
+- [protocol relative](//quarto.org/docs/x.qmd)
+- [mail](mailto:page.qmd)
+- [backup](methods.qmd.backup)
+- [markdown](notes.md)

@@ -1,0 +1,20 @@
+---
+title: "Site URL with a trailing slash"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/slash/"
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\(https://example\.com/slash/methods\.html\)'
+        -
+          - 'slash//'
+---
+
+See the [methods page](methods.qmd).

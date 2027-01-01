@@ -1,0 +1,23 @@
+---
+title: "Disabled"
+format:
+  gfm:
+    wrap: none
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+extensions:
+  portable-links:
+    enabled: false
+_quarto:
+  tests:
+    gfm:
+      ensureFileRegexMatches:
+        -
+          - '\[methods page\]\(methods\.qmd\)'
+        -
+          - 'example\.com'
+---
+
+See the [methods page](methods.qmd).

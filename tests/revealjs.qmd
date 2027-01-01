@@ -1,0 +1,20 @@
+---
+title: "Slides"
+format: revealjs
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<a href="https://example\.com/site/methods\.html">methods page</a>'
+        -
+          - 'href="methods\.qmd"'
+---
+
+## Slide
+
+See the [methods page](methods.qmd).

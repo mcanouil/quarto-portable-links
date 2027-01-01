@@ -1,0 +1,18 @@
+---
+title: "Plain HTML"
+format: html
+filters:
+  - portable-links
+website:
+  site-url: "https://example.com/site"
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        -
+          - '<a href="methods\.html#data">methods page</a>'
+        -
+          - 'example\.com/site/methods'
+---
+
+See the [methods page](methods.html#data).
