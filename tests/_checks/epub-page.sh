@@ -8,4 +8,4 @@ has_link "$site/deep/d\.html" "subfolder"
 has_link "$site/other\.html#sec" "with an anchor"
 has_link "$site/other\.html\?q=term" "with a query"
 has_link "https://quarto\.org/docs/x\.html" "elsewhere"
-exit "$bad"
+tap_done

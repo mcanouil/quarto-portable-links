@@ -28,15 +28,9 @@ has_link "https://quarto\.org/docs/x\.html" "external"
 
 # Each internal link leads to an id that the chapter file holds.
 internal="$(grep -oE 'ch[0-9]+\.xhtml#[^"]+' <<<"$links" || true)"
-[ -n "$internal" ] || {
-	echo "not ok - no link stays inside the EPUB"
-	bad=1
-}
+expect "links inside the EPUB" "at least one" test -n "$internal"
 while IFS='#' read -r file id; do
 	[ -n "$file" ] || continue
-	grep -qF "id=\"$id\"" <<<"$(unzip -p "$output" "EPUB/text/$file")" || {
-		echo "not ok - $file holds no id $id"
-		bad=1
-	}
+	expect "the id $id" "$file to hold it" grep -qF "id=\"$id\"" <<<"$(unzip -p "$output" "EPUB/text/$file")"
 done <<<"$internal"
-exit "$bad"
+tap_done
